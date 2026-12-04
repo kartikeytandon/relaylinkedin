@@ -1,7 +1,23 @@
 node_modules/
 dist/
 .env
+.env.*
+!.env.example
+!waitlist/.env.example
 .venv/
 __pycache__/
-waitlist/signups.csv
+*.py[cod]
 .DS_Store
+
+# Local Selenium / Chrome debug data (never commit)
+chrome_profile/
+.selenium-cache/
+outreach.db
+
+# Waitlist runtime data
+waitlist/signups.csv
+waitlist/.env
+
+# Build artifacts (Netlify rebuilds dist + store zip)
+waitlist/relay-extension.zip
+waitlist/relay-chrome-store.zip

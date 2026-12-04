@@ -1,0 +1,69 @@
+=== Chrome Web Store — Privacy practices tab (paste each block) ===
+
+--- Single purpose description ---
+
+Help software engineering job seekers run user-initiated LinkedIn outreach (find hiring contacts, connect, check accepts, and message) from a Chrome side panel, with settings and pipeline data stored only on the user’s device and optional daily limits.
+
+
+--- Permission: storage ---
+
+Relay stores the user’s outreach settings (name, message template, daily caps), local people pipeline (profile URLs, status, timestamps), and job run flags (running/stop) in chrome.storage.local on the device only. No extension data is uploaded to our servers.
+
+
+--- Permission: sidePanel ---
+
+Relay’s entire UI is the side panel next to LinkedIn: controls for Daily/Check/Message/Connect/Find, dry-run vs Live, settings, and the activity log. Users open it by clicking the extension icon.
+
+
+--- Permission: tabs ---
+
+When the user starts a workflow, Relay opens or focuses a linkedin.com tab, navigates to profiles the user queued, and sends commands to the content script on that tab. Tabs permission is not used to read arbitrary sites—only LinkedIn tabs involved in user-started jobs.
+
+
+--- Permission: scripting ---
+
+If the content script is not yet injected on a LinkedIn tab (e.g. after navigation), Relay uses scripting.executeScript once to load the existing runner script so user-started outreach steps can run. No remote code; only the packaged extension script.
+
+
+--- Permission: alarms ---
+
+While a user-started job is running, Relay schedules a short keep-alive alarm so the extension service worker stays active during pauses between steps until the job finishes or the user taps Stop. Alarms are cleared when no job is running.
+
+
+--- Host permission: *://*.linkedin.com/* ---
+
+Relay only interacts with LinkedIn pages the user opens for outreach: reading page content to find leads, send connection requests, check accepts, and send messages the user configured. Host access is limited to linkedin.com and only when the user runs a feature.
+
+
+--- Data usage (questionnaire — answer honestly) ---
+
+Does this extension collect or use user data?  → Yes (stored locally on device)
+
+What data?  → User-entered settings; profile URLs/names and outreach status for contacts the user interacts with; local counters for daily caps and reports.
+
+Is data sold?  → No
+
+Is data used for creditworthiness?  → No
+
+Is data used for unrelated purposes?  → No — only to provide the outreach workflow in the extension.
+
+Remote transmission to developer?  → No — pipeline and settings stay in chrome.storage.local unless the user exports data themselves.
+
+Privacy policy URL: https://relay.devkartikey.com/privacy.html
+
+
+--- Developer Program Policies certification ---
+
+On the Privacy practices tab, check the box certifying that your data usage complies with the Developer Program Policies after you have entered the justifications above and linked the privacy policy.
+
+
+=== Account Settings (not Privacy tab) ===
+
+Contact email: sayhello@relay.devkartikey.com
+(Or the email you use for DevKartikey — must be one you can access.)
+
+1. Developer Dashboard → Account / Settings (gear) → Publisher contact email → enter email → Save
+2. Open the verification email from Google → click the link
+3. Return to the extension item → Save draft → Submit when all errors are gone
+
+Note: Email verification is required once per publisher account; permissions text is required per extension item.

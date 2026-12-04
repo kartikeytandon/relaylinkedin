@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Relay by DevKartikey</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <div class="atmosphere" aria-hidden="true"></div>
+
+  <header class="brand">
+    <div class="brand-row">
+      <img class="brand-logo" id="brandLogo" src="icons/icon128.png" width="44" height="44" alt="Relay logo" />
+      <div class="brand-mark">
+        <span class="brand-word">Relay</span>
+        <span class="brand-by">by DevKartikey</span>
+      </div>
+    </div>
+    <p class="brand-tag">Outreach that runs beside your LinkedIn tab</p>
+  </header>
+
+  <section class="mode-strip" aria-label="Send mode">
+    <div class="mode-copy">
+      <span class="eyebrow" id="modeEyebrow">Dry run</span>
+      <strong id="modeTitle">Safe preview</strong>
+      <p id="modeHint">Opens profiles and drafts messages without sending.</p>
+    </div>
+    <label class="switch" title="Enable Live to actually send invites and messages">
+      <input type="checkbox" id="live" />
+      <span class="switch-ui" aria-hidden="true"></span>
+      <span class="switch-label">Live</span>
+    </label>
+  </section>
+
+  <section class="panel" aria-labelledby="todayHeading">
+    <div class="panel-head">
+      <h2 id="todayHeading">Today</h2>
+      <button type="button" id="refreshBtn" class="text-btn">Refresh</button>
+    </div>
+    <div class="meters" id="meters">
+      <div class="meter">
+        <div class="meter-top"><span>Connects</span><strong id="mConnects">—</strong></div>
+        <div class="meter-track"><i id="mConnectsBar" style="width:0%"></i></div>
+      </div>
+      <div class="meter">
+        <div class="meter-top"><span>Messages</span><strong id="mMessages">—</strong></div>
+        <div class="meter-track"><i id="mMessagesBar" style="width:0%"></i></div>
+      </div>
+    </div>
+    <p class="pending-line">Awaiting first message · <strong id="pendingMsg">—</strong></p>
+  </section>
+
+  <section class="panel" aria-labelledby="pipelineHeading">
+    <div class="panel-head">
+      <h2 id="pipelineHeading">Pipeline</h2>
+      <span class="running-pill hidden" id="runningPill">Running</span>
+    </div>
+    <div class="pipeline" id="counts"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="runHeading">
+    <div class="panel-head">
+      <h2 id="runHeading">Run</h2>
+    </div>
+    <div class="run-fields">
+      <label>
+        <span>Limit this run</span>
+        <input type="number" id="limit" min="1" placeholder="All eligible" />
+      </label>
+      <label>
+        <span>Messages / day</span>
+        <input type="number" id="messages" min="1" max="20" placeholder="Max 20" />
+      </label>
+    </div>
+
+    <button type="button" data-job="daily" class="job job-hero">
+      <span class="job-name">Daily pass</span>
+      <span class="job-desc">Check → message → find → connect</span>
+    </button>
+
+    <div class="job-grid">
+      <button type="button" data-job="check" class="job">
+        <span class="job-name">Check</span>
+        <span class="job-desc">Import recent accepts</span>
+      </button>
+      <button type="button" data-job="message" class="job">
+        <span class="job-name">Message</span>
+        <span class="job-desc">New connections</span>
+      </button>
+      <button type="button" data-job="connect" class="job">
+        <span class="job-name">Connect</span>
+        <span class="job-desc">Send invites</span>
+      </button>
+      <button type="button" data-job="find" class="job">
+        <span class="job-name">Find</span>
+        <span class="job-desc">Discover TA / EM leads</span>
+      </button>
+    </div>
+
+    <button type="button" id="stop" class="btn btn-stop">Stop current job</button>
+  </section>
+
+  <section class="panel" aria-labelledby="reportHeading">
+    <div class="panel-head">
+      <h2 id="reportHeading">Daily report</h2>
+      <div class="cal-nav">
+        <button type="button" id="calPrev" class="text-btn" aria-label="Previous month">‹</button>
+        <strong id="calLabel">—</strong>
+        <button type="button" id="calNext" class="text-btn" aria-label="Next month">›</button>
+      </div>
+    </div>
+    <div class="cal-weekdays" aria-hidden="true">
+      <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="cal-detail" id="calDetail">
+      <p class="cal-detail-empty">Select a day to see connects, messages, and accepts.</p>
+    </div>
+    <p class="cal-legend">C = connects · M = messages · A = accepts</p>
+  </section>
+
+  <details class="panel settings">
+    <summary>
+      <span>Settings</span>
+      <span class="summary-hint">Name, optional resume, message template</span>
+    </summary>
+    <div class="settings-body">
+      <label class="stack"><span>Your name</span><input id="cfgName" type="text" placeholder="Required before Live send" /></label>
+      <label class="stack"><span>Resume link (optional)</span><input id="cfgResume" type="url" placeholder="Leave blank if unused" /></label>
+      <label class="stack"><span>Message template</span><textarea id="cfgMsg" rows="9"></textarea></label>
+      <p class="template-hint">Placeholders: <code>{first_name}</code> <code>{your_name}</code> <code>{resume_link}</code> (optional)</p>
+      <div class="btn-row">
+        <button type="button" id="saveCfg" class="btn btn-ink">Save settings</button>
+        <button type="button" id="exportBtn" class="btn btn-ghost">Export data</button>
+      </div>
+    </div>
+  </details>
+
+  <!-- Hidden from normal users. Revealed only via secret logo gesture + flag. -->
+  <details class="panel settings admin-panel hidden" id="adminPanel">
+    <summary>
+      <span>Admin</span>
+      <span class="summary-hint">Local only</span>
+    </summary>
+    <div class="settings-body">
+      <p class="admin-status" id="adminStatus">Enter flag to unlock</p>
+      <div id="adminLockBox">
+        <label class="stack">
+          <span>Admin flag</span>
+          <input id="adminCode" type="password" placeholder="Flag" autocomplete="off" />
+        </label>
+        <button type="button" id="unlockAdminBtn" class="btn btn-ink">Unlock</button>
+      </div>
+
+      <div id="adminControls" class="hidden">
+        <div class="run-fields">
+          <label class="stack"><span>Max connects / day</span><input id="cfgConnects" type="number" min="1" /></label>
+          <label class="stack"><span>Max messages / day</span><input id="cfgMessages" type="number" min="1" /></label>
+          <label class="stack"><span>Message if accepted within (days)</span><input id="cfgRecentDays" type="number" min="1" /></label>
+          <label class="stack"><span>Min delay (sec)</span><input id="cfgMinDelay" type="number" min="5" /></label>
+          <label class="stack"><span>Max delay (sec)</span><input id="cfgMaxDelay" type="number" min="5" /></label>
+          <label class="stack"><span>Min score to connect</span><input id="cfgMinScore" type="number" min="0" /></label>
+        </div>
+        <label class="check-row">
+          <input type="checkbox" id="cfgFollowupEnabled" />
+          <span>Enable follow-up feature</span>
+        </label>
+        <div class="run-fields" id="followupAdminFields">
+          <label class="stack"><span>Max follow-ups / day</span><input id="cfgFollowups" type="number" min="1" /></label>
+          <label class="stack"><span>Follow-up after (days)</span><input id="cfgFollowDays" type="number" min="1" /></label>
+        </div>
+        <label class="stack"><span>Follow-up template</span><textarea id="cfgFu" rows="4"></textarea></label>
+        <label class="stack"><span>People search queries (one per line)</span><textarea id="cfgPeopleQ" rows="5"></textarea></label>
+        <label class="stack"><span>Push config JSON</span><textarea id="pushConfigJson" rows="4" placeholder="Paste config JSON"></textarea></label>
+        <div class="btn-row">
+          <button type="button" id="saveAdminCfg" class="btn btn-ink">Save admin config</button>
+          <button type="button" id="pushConfigBtn" class="btn btn-ghost">Push JSON</button>
+          <button type="button" id="exportConfigBtn" class="btn btn-ghost">Export config</button>
+          <button type="button" id="lockAdminBtn" class="btn btn-ghost">Lock &amp; hide</button>
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <section class="panel log-panel" aria-labelledby="logHeading">
+    <div class="panel-head">
+      <h2 id="logHeading">Activity</h2>
+      <button type="button" id="clearLog" class="text-btn">Clear</button>
+    </div>
+    <pre id="log" class="log"></pre>
+  </section>
+
+  <footer class="foot">
+    <span>Relay v1.0</span>
+    <span class="dot" aria-hidden="true"></span>
+    <span>DevKartikey</span>
+  </footer>
+
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>

@@ -1,21 +1,27 @@
-RELAY — You're on the waitlist
+Relay by DevKartikey — You're in
 
-Thanks for joining{{#email}} as {{email}}{{/email}}.
+Thanks for signing up{{#email}} as {{email}}{{/email}}.
 
-We're building a Chrome extension that finds hiring posts, connects, checks acceptances, and follows up — no terminal, no tech setup.
+Relay is live. It's a Chrome side panel for LinkedIn outreach — find leads, connect, check who accepted, and message — with safe daily caps. No terminal required.
 
-As a waitlist member, your early-access invite is saved for {{email}}. When we launch you can choose 1 month free or 90% off — we'll email details then.
+Your free month is locked to {{email}}. Reply to this email if you need the install package or setup help.
 
-What RELAY does
-  01  Find hiring posts
-  02  Send connects under safe daily caps
+What Relay does
+  01  Find leads (TA / EM / hiring)
+  02  Send connects under safe daily caps (15/day default)
   03  Check who accepted
-  04  Message & follow up when you're ready
+  04  Message when you're ready (20/day default)
+
+How to install
+  1. Open Chrome → chrome://extensions
+  2. Enable Developer mode
+  3. Load unpacked → select the Relay extension folder
+  4. Open LinkedIn and click the Relay icon
 
 {{site_url}}
 
-— RELAY
+— Relay by DevKartikey
 Questions? sayhello@relay.devkartikey.com
 relay.devkartikey.com
 
-You received this because you joined the waitlist. No spam — only launch updates.
+You received this because you requested Relay. No spam — only product updates.

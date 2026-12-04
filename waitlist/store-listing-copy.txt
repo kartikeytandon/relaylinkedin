@@ -1,0 +1,55 @@
+=== Chrome Web Store — paste into dashboard ===
+
+Name: Relay by DevKartikey
+
+Short description (summary, ~132 chars):
+Job-search side panel for LinkedIn: user-started outreach, dry-run, local-only data, daily caps. Not affiliated with LinkedIn.
+
+Category: Productivity
+Language: English
+
+Privacy policy URL:
+https://relay.devkartikey.com/privacy.html
+
+Visibility (recommended first submit): Unlisted
+
+Store images (PNG, ready to upload):
+  waitlist/store-assets/output/screenshot-01-daily-workflow.png  (1280×800)
+  waitlist/store-assets/output/screenshot-02-daily-report.png
+  waitlist/store-assets/output/screenshot-03-settings.png
+  waitlist/store-assets/output/screenshot-04-live-mode.png
+  waitlist/store-assets/output/screenshot-05-find-connect.png
+  waitlist/store-assets/output/promo-small-440x280.png           (440×280)
+  waitlist/store-assets/output/promo-marquee-1400x560.png        (optional)
+
+--- Detailed description ---
+
+Relay by DevKartikey is a Chrome side panel for software engineering job search on LinkedIn.
+
+You stay in control: pick dry-run or Live, set your message template, and run Check, Connect, Find, Message, or Daily workflows yourself. Relay does not run unattended mass spam — default caps are 15 connection requests and 20 messages per day.
+
+Features:
+• Side panel beside your LinkedIn tab
+• Find hiring contacts (TA, recruiters, engineering managers)
+• Connect and message with templates you edit
+• Check who accepted your requests
+• Daily report calendar
+• Dry-run mode to preview before sending
+• Data stored only on your device (chrome.storage.local)
+
+Permissions are used only for features you start on linkedin.com. Relay does not upload your outreach pipeline to our servers and does not sell your data.
+
+Relay is an independent tool and is not affiliated with, endorsed by, or sponsored by LinkedIn Corporation.
+
+Questions: sayhello@relay.devkartikey.com
+
+--- Privacy / data use questionnaire (honest answers) ---
+
+• Collects personal/user data via extension: Yes — stored locally on device only (profiles you interact with, settings). Not transmitted to developer servers.
+• Sold to third parties: No
+• Used for credit / loans: No
+• Purpose: App functionality — outreach workflow the user explicitly runs
+
+--- Single purpose ---
+
+Help job seekers run user-initiated LinkedIn outreach from a side panel with local storage and daily limits.
