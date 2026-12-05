@@ -13,10 +13,9 @@ What Relay does
   04  Message when you're ready (20/day default)
 
 How to install
-  1. Open Chrome → chrome://extensions
-  2. Enable Developer mode
-  3. Load unpacked → select the Relay extension folder
-  4. Open LinkedIn and click the Relay icon
+  1. Add Relay from the Chrome Web Store: {{chrome_store_url}}
+  2. Click Add to Chrome → Add extension
+  3. Open LinkedIn and click the Relay icon
 
 {{site_url}}
 

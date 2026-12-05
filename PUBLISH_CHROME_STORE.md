@@ -83,16 +83,11 @@ Submit for review (often a few days).
 
 ## 6) After approval
 
-You get a URL like:
+**Live listing:**
 
-```text
-https://chromewebstore.google.com/detail/relay-by-devkartikey/XXXXXXXX
-```
+https://chromewebstore.google.com/detail/phpihhnkcmphncdgeoakcpellibeomdi
 
-1. In `waitlist/index.html`, set `CHROME_STORE_URL` at the top of the `<script>` block to that URL
-2. Redeploy the site (Add to Chrome buttons wire automatically when the URL is non-empty)
-
-Users then click **Add to Chrome** — no zip, no Developer mode.
+Canonical copy is also in `waitlist/chrome-store-url.txt`. Landing and signup emails use this URL.
 
 ## 7) Upload file for dashboard
 

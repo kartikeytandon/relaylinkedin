@@ -2,6 +2,9 @@ import { WELCOME_HTML, WELCOME_TEXT } from "./templates.mjs";
 import { addSignup, initStore } from "./store.mjs";
 
 const SITE_URL = process.env.RELAY_SITE_URL || "https://relay.devkartikey.com";
+const CHROME_STORE_URL =
+  process.env.RELAY_CHROME_STORE_URL ||
+  "https://chromewebstore.google.com/detail/phpihhnkcmphncdgeoakcpellibeomdi";
 const FROM = process.env.RELAY_SMTP_FROM || "RELAY <sayhello@relay.devkartikey.com>";
 const REPLY_TO = process.env.RELAY_SMTP_REPLY_TO || "sayhello@relay.devkartikey.com";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -10,7 +13,8 @@ function render(raw, email) {
   let out = raw.replace(/\{\{#email\}\}(.*?)\{\{\/email\}\}/gs, email ? "$1" : "");
   return out
     .replaceAll("{{email}}", email)
-    .replaceAll("{{site_url}}", SITE_URL.replace(/\/$/, "") + "/");
+    .replaceAll("{{site_url}}", SITE_URL.replace(/\/$/, "") + "/")
+    .replaceAll("{{chrome_store_url}}", CHROME_STORE_URL);
 }
 
 async function sendResend({ to, subject, html, text }) {

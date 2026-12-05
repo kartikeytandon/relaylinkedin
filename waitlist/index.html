@@ -529,13 +529,13 @@
       <h2>Add to Chrome</h2>
       <div class="install">
         <ol class="steps-list">
-          <li><span class="num">1</span><div>Click <b>Add to Chrome</b> above (or open the Chrome Web Store listing once review completes).</div></li>
+          <li><span class="num">1</span><div>Click <b>Add to Chrome</b> above to open Relay on the <a href="https://chromewebstore.google.com/detail/phpihhnkcmphncdgeoakcpellibeomdi" target="_blank" rel="noopener noreferrer" style="color:var(--teal);font-weight:700;">Chrome Web Store</a>.</div></li>
           <li><span class="num">2</span><div>In Chrome, confirm <b>Add extension</b>.</div></li>
           <li><span class="num">3</span><div>Open LinkedIn → click the Relay icon → side panel opens.</div></li>
           <li><span class="num">4</span><div>Start with dry-run, then turn on Live when ready.</div></li>
         </ol>
         <p style="margin:14px 0 0;font-size:13px;color:var(--muted);">
-          While the listing is in review, the Add to Chrome button scrolls here. After approval, set <code>CHROME_STORE_URL</code> in this page and redeploy so the button opens the Store directly.
+          Free install · one-click from the Chrome Web Store · no Developer mode required.
         </p>
       </div>
     </section>
@@ -556,8 +556,7 @@
   </main>
 
   <script>
-    /** Paste your listing URL after Chrome Web Store approval (empty = scroll to #chrome-store). */
-    const CHROME_STORE_URL = "";
+    const CHROME_STORE_URL = "https://chromewebstore.google.com/detail/phpihhnkcmphncdgeoakcpellibeomdi";
 
     (function wireChromeStoreCta() {
       const primary = document.getElementById("addToChrome");

@@ -1,4 +1,8 @@
-=== Chrome Web Store — paste into dashboard ===
+=== Chrome Web Store — LIVE (public) ===
+
+https://chromewebstore.google.com/detail/phpihhnkcmphncdgeoakcpellibeomdi
+
+=== Listing copy (archive) ===
 
 Name: Relay by DevKartikey
 

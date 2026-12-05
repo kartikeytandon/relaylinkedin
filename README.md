@@ -2,7 +2,7 @@
 
 LinkedIn outreach as a Chrome Side Panel (`extension/`), plus the original Selenium CLI (`linkedin_outreach.py`) and waitlist.
 
-Preferred path: load the **Relay** extension.
+Preferred path: install **Relay** from the [Chrome Web Store](https://chromewebstore.google.com/detail/phpihhnkcmphncdgeoakcpellibeomdi).
 
 ---
 
@@ -22,17 +22,12 @@ Caps cannot be raised unless Admin is unlocked with the local admin flag on that
 
 ### Install
 
-1. Open Chrome → `chrome://extensions`
-2. Enable **Developer mode**
-3. **Load unpacked** → select this folder:
+1. Open the [Chrome Web Store listing](https://chromewebstore.google.com/detail/phpihhnkcmphncdgeoakcpellibeomdi) → **Add to Chrome**
+2. Pin **Relay by DevKartikey**
+3. Open [linkedin.com](https://www.linkedin.com) and log in
+4. Click the extension icon → Side Panel opens beside the tab
 
-```text
-…/practice_projects/linkedinscript/extension
-```
-
-4. Pin **Relay by DevKartikey**
-5. Open [linkedin.com](https://www.linkedin.com) and log in
-6. Click the extension icon → Side Panel opens beside the tab
+**Developers:** load unpacked from the `extension/` folder via `chrome://extensions` (Developer mode).
 
 ### Use
 
