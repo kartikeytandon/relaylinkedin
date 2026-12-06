@@ -1,12 +1,11 @@
 import { WELCOME_HTML, WELCOME_TEXT } from "./templates.mjs";
 import { addSignup, initStore } from "./store.mjs";
+import { sendResend } from "./lib/email.mjs";
 
 const SITE_URL = process.env.RELAY_SITE_URL || "https://relay.devkartikey.com";
 const CHROME_STORE_URL =
   process.env.RELAY_CHROME_STORE_URL ||
   "https://chromewebstore.google.com/detail/phpihhnkcmphncdgeoakcpellibeomdi";
-const FROM = process.env.RELAY_SMTP_FROM || "RELAY <sayhello@relay.devkartikey.com>";
-const REPLY_TO = process.env.RELAY_SMTP_REPLY_TO || "sayhello@relay.devkartikey.com";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function render(raw, email) {
@@ -15,48 +14,6 @@ function render(raw, email) {
     .replaceAll("{{email}}", email)
     .replaceAll("{{site_url}}", SITE_URL.replace(/\/$/, "") + "/")
     .replaceAll("{{chrome_store_url}}", CHROME_STORE_URL);
-}
-
-async function sendResend({ to, subject, html, text }) {
-  const key = process.env.RESEND_API_KEY;
-  if (!key) {
-    console.log("[email] skipped — set RESEND_API_KEY");
-    return { sent: false, reason: "no_api_key" };
-  }
-
-  const payload = {
-    from: FROM,
-    to: [to],
-    subject,
-    html,
-    text,
-    headers: {
-      "List-Unsubscribe": `<mailto:${REPLY_TO}?subject=unsubscribe>`,
-      "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
-      "X-Entity-Ref-ID": `${to}-${Date.now()}`,
-    },
-  };
-  if (!FROM.includes("resend.dev")) {
-    payload.reply_to = REPLY_TO;
-  }
-
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${key}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(payload),
-  });
-
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const reason = data.message || data.error || JSON.stringify(data) || "resend_error";
-    console.error("[email] resend failed", res.status, data);
-    return { sent: false, reason };
-  }
-  console.log("[email] sent", { to, id: data.id, from: FROM });
-  return { sent: true, id: data.id };
 }
 
 function json(status, body) {
@@ -109,7 +66,6 @@ export async function handler(event) {
     duplicate = saved.duplicate;
   } catch (err) {
     console.error("[store] signup save failed", err);
-    // still send welcome — don't block interest capture
   }
 
   if (duplicate) {

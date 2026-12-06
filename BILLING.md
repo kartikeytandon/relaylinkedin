@@ -42,3 +42,13 @@ See **DIGIGIFTS_PAY.md** for dual-domain Netlify setup.
 | `POST /api/license/activate` | Extension activate |
 
 Webhook auto-detects Razorpay (`x-razorpay-signature`) vs Dodo (`webhook-signature`).
+
+## License email
+
+After the webhook issues a key, Resend emails the buyer with:
+
+- License key (`RELAY-…`)
+- Plan name
+- Valid until (or Lifetime)
+
+Needs `RESEND_API_KEY` and a verified `RELAY_SMTP_FROM` domain (same as waitlist mail).

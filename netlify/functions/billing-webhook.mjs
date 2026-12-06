@@ -8,6 +8,7 @@ import {
   dodoWebhookKey,
 } from "./lib/config.mjs";
 import { verifyRazorpayWebhook, verifyDodoWebhook } from "./lib/crypto-util.mjs";
+import { notifyLicenseIssued } from "./lib/license-mail.mjs";
 
 function headersLower(event) {
   const out = {};
@@ -66,14 +67,24 @@ async function handleRazorpay(rawBody, headers) {
     maxDevices: maxDevices(),
   });
 
+  const mail = await notifyLicenseIssued({
+    result,
+    planId: planId || plan?.id || null,
+  });
+
   console.log("[billing-webhook:razorpay]", {
     paymentId: payment.id,
     orderId,
     planId,
     duplicate: result.duplicate,
+    email_sent: mail.sent,
   });
 
-  return json(200, { ok: true, license_issued: !result.duplicate });
+  return json(200, {
+    ok: true,
+    license_issued: !result.duplicate,
+    email_sent: mail.sent,
+  });
 }
 
 async function handleDodo(rawBody, headers) {
@@ -121,7 +132,16 @@ async function handleDodo(rawBody, headers) {
     maxDevices: maxDevices(),
   });
 
-  return json(200, { ok: true, license_issued: !result.duplicate });
+  const mail = await notifyLicenseIssued({
+    result,
+    planId: planId || plan?.id || null,
+  });
+
+  return json(200, {
+    ok: true,
+    license_issued: !result.duplicate,
+    email_sent: mail.sent,
+  });
 }
 
 export async function handler(event) {

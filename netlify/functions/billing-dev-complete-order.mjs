@@ -1,6 +1,7 @@
 import { initBlobs, json, noContent } from "./lib/http.mjs";
 import { getOrder, markOrderPaid } from "./lib/license-store.mjs";
 import { maxDevices, resolvePlan } from "./lib/config.mjs";
+import { notifyLicenseIssued } from "./lib/license-mail.mjs";
 
 function devEnabled() {
   return process.env.RELAY_DEV_MODE === "true";
@@ -46,12 +47,18 @@ export async function handler(event) {
     maxDevices: maxDevices(),
   });
 
+  const mail = await notifyLicenseIssued({
+    result,
+    planId: order.plan_id || plan?.id || null,
+  });
+
   return json(200, {
     ok: true,
     license_key: result.license_key,
     plan_id: order.plan_id || null,
     lifetime,
     valid_until: result.license.valid_until,
+    email_sent: mail.sent,
     dev: true,
   });
 }
