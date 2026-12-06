@@ -1,0 +1,9 @@
+/api/billing/create-order  /.netlify/functions/billing-create-order  200
+/api/billing/order-status  /.netlify/functions/billing-order-status  200
+/api/billing/webhook  /.netlify/functions/billing-webhook  200
+/api/billing/dev-grant  /.netlify/functions/billing-dev-grant  200
+/api/billing/dev-complete-order  /.netlify/functions/billing-dev-complete-order  200
+/api/license/activate  /.netlify/functions/license-activate  200
+/api/license/refresh  /.netlify/functions/license-refresh  200
+/api/license/status  /.netlify/functions/license-status  200
+/  /index.html  200
