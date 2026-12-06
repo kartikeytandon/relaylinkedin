@@ -1,10 +1,5 @@
+# Intentionally minimal — sticky X-Frame-Options/CSP on this site are overridden for
+# /relay/pay.html by netlify/edge-functions/pay-frame.js. Do not set X-Frame-Options here.
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://api.razorpay.com https://test.dodopayments.com https://live.dodopayments.com; frame-src https://digigifts.pro http://127.0.0.1:8888 http://localhost:8888 https://checkout.razorpay.com https://api.razorpay.com; frame-ancestors 'none'; base-uri 'self'
-
-# Allow Relay checkout to iframe digigifts pay (do not set X-Frame-Options here)
-/relay/pay.html
-  X-Content-Type-Options: nosniff
-  Referrer-Policy: strict-origin-when-cross-origin
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://checkout.razorpay.com https://cdn.razorpay.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: https://cdn.razorpay.com; connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com; frame-src https://api.razorpay.com https://checkout.razorpay.com; frame-ancestors https://relay.devkartikey.com https://digigifts.pro http://127.0.0.1:8888 http://localhost:8888; base-uri 'self'

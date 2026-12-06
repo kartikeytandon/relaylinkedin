@@ -153,8 +153,16 @@
         email,
         name: name || "",
         parent_origin: location.origin,
+        return_to: location.origin + "/success.html",
       });
-      frame.src = payOrigin.replace(/\/$/, "") + "/relay/pay.html?" + q.toString();
+      const payUrl = payOrigin.replace(/\/$/, "") + "/relay/pay.html?" + q.toString();
+      // Prefer same-tab digigifts pay — works even when sticky X-Frame-Options blocks iframes.
+      // Iframe overlay kept as fallback when pay origin is same-site (local).
+      if (payOrigin.replace(/\/$/, "") !== location.origin.replace(/\/$/, "")) {
+        window.location.href = payUrl;
+        return;
+      }
+      frame.src = payUrl;
       overlay.classList.remove("hidden");
       overlay.setAttribute("aria-hidden", "false");
     }

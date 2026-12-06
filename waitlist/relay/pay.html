@@ -49,11 +49,42 @@
       lifetime: { label: "Lifetime", amount_paise: 199900 },
     };
 
-    function postToParent(payload) {
-      if (!parentOrigin || window.parent === window) return;
+    const returnTo = params.get("return_to") || "";
+
+    function allowedReturn(url) {
       try {
-        window.parent.postMessage({ source: "relay-digigifts-pay", ...payload }, parentOrigin);
-      } catch (_) { /* ignore */ }
+        const u = new URL(url);
+        return (
+          u.protocol === "https:" ||
+          u.hostname === "127.0.0.1" ||
+          u.hostname === "localhost"
+        ) && (
+          u.hostname === "relay.devkartikey.com" ||
+          u.hostname === "digigifts.pro" ||
+          u.hostname === "127.0.0.1" ||
+          u.hostname === "localhost"
+        );
+      } catch {
+        return false;
+      }
+    }
+
+    function goReturn(extra = {}) {
+      if (!returnTo || !allowedReturn(returnTo)) return false;
+      const u = new URL(returnTo);
+      Object.entries(extra).forEach(([k, v]) => {
+        if (v != null && v !== "") u.searchParams.set(k, String(v));
+      });
+      window.location.href = u.toString();
+      return true;
+    }
+
+    function postToParent(payload) {
+      if (window.parent !== window && parentOrigin) {
+        try {
+          window.parent.postMessage({ source: "relay-digigifts-pay", ...payload }, parentOrigin);
+        } catch (_) { /* ignore */ }
+      }
     }
 
     function rupees(paise) {
@@ -75,6 +106,9 @@
 
     document.getElementById("cancelBtn").onclick = () => {
       postToParent({ type: "pay_cancelled" });
+      if (window.parent === window && parentOrigin && allowedReturn(parentOrigin)) {
+        window.location.href = parentOrigin.replace(/\/$/, "") + "/checkout.html";
+      }
     };
 
     async function startPay() {
@@ -113,10 +147,11 @@
           prefill: { email, name: name || undefined },
           theme: { color: "#0f6b5c" },
           handler(response) {
+            const paymentId = response.razorpay_payment_id || "";
             postToParent({
               type: "pay_success",
               order_id: data.order_id,
-              payment_id: response.razorpay_payment_id || "",
+              payment_id: paymentId,
             });
             document.getElementById("title").textContent = "Payment received";
             document.getElementById("sub").textContent = "Returning to Relay…";
@@ -131,6 +166,11 @@
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ order_id: data.order_id }),
               }).catch(() => {});
+            }
+
+            // Top-level digigifts pay (no iframe): send user back to Relay success.
+            if (window.parent === window) {
+              goReturn({ order_id: data.order_id, payment_id: paymentId });
             }
           },
           modal: {

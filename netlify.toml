@@ -8,6 +8,10 @@
   directory = "netlify/functions"
   external_node_modules = ["@netlify/blobs"]
 
+[[edge_functions]]
+  path = "/relay/pay.html"
+  function = "pay-frame"
+
 [[redirects]]
   from = "/api/billing/create-order"
   to = "/.netlify/functions/billing-create-order"
@@ -53,19 +57,10 @@
   to = "/index.html"
   status = 200
 
-# Default: no framing. Do NOT set X-Frame-Options here — it merges onto /relay/pay.html
-# and would block the digigifts iframe even when CSP allows it.
+# Keep static headers minimal. Framing for /relay/pay.html is set by edge function pay-frame
+# (static CSP + X-Frame-Options were stuck DENY on this site and blocked the checkout iframe).
 [[headers]]
   for = "/*"
   [headers.values]
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
-    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://api.razorpay.com https://test.dodopayments.com https://live.dodopayments.com; frame-src https://digigifts.pro http://127.0.0.1:8888 http://localhost:8888 https://checkout.razorpay.com https://api.razorpay.com; frame-ancestors 'none'; base-uri 'self'"
-
-# Must be after /* so CSP overrides — frameable only from Relay / digigifts / local
-[[headers]]
-  for = "/relay/pay.html"
-  [headers.values]
-    X-Content-Type-Options = "nosniff"
-    Referrer-Policy = "strict-origin-when-cross-origin"
-    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' https://checkout.razorpay.com https://cdn.razorpay.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: https://cdn.razorpay.com; connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com; frame-src https://api.razorpay.com https://checkout.razorpay.com; frame-ancestors https://relay.devkartikey.com http://127.0.0.1:8888 http://localhost:8888 https://digigifts.pro; base-uri 'self'"
