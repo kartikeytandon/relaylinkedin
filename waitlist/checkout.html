@@ -96,7 +96,12 @@
     ];
     let plans = FALLBACK;
     let selected = "pro30";
-    let payOrigin = location.origin; // overridden by API when digigifts is configured
+    // Prefer digigifts merchant origin; API may override. Avoid same-origin fallback on Relay
+    // (X-Frame / CSP would show "refused to connect" in the overlay).
+    let payOrigin =
+      location.hostname === "relay.devkartikey.com" || location.hostname === "digigifts.pro"
+        ? "https://digigifts.pro"
+        : location.origin;
 
     function rupees(paise) {
       return Math.round(Number(paise) / 100);

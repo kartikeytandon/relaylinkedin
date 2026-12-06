@@ -53,18 +53,19 @@
   to = "/index.html"
   status = 200
 
-# Iframe pay shell on digigifts.pro (same Netlify site dual-domain) — must be frameable by Relay
+# Default: no framing. Do NOT set X-Frame-Options here — it merges onto /relay/pay.html
+# and would block the digigifts iframe even when CSP allows it.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://api.razorpay.com https://test.dodopayments.com https://live.dodopayments.com; frame-src https://digigifts.pro http://127.0.0.1:8888 http://localhost:8888 https://checkout.razorpay.com https://api.razorpay.com; frame-ancestors 'none'; base-uri 'self'"
+
+# Must be after /* so CSP overrides — frameable only from Relay / digigifts / local
 [[headers]]
   for = "/relay/pay.html"
   [headers.values]
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' https://checkout.razorpay.com https://cdn.razorpay.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: https://cdn.razorpay.com; connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com; frame-src https://api.razorpay.com https://checkout.razorpay.com; frame-ancestors https://relay.devkartikey.com http://127.0.0.1:8888 http://localhost:8888 https://digigifts.pro; base-uri 'self'"
-
-[[headers]]
-  for = "/*"
-  [headers.values]
-    X-Frame-Options = "DENY"
-    X-Content-Type-Options = "nosniff"
-    Referrer-Policy = "strict-origin-when-cross-origin"
-    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://api.razorpay.com https://test.dodopayments.com https://live.dodopayments.com; frame-src https://digigifts.pro http://127.0.0.1:8888 http://localhost:8888 https://checkout.razorpay.com https://api.razorpay.com; frame-ancestors 'none'; base-uri 'self'"
