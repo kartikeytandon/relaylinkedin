@@ -160,7 +160,7 @@ export async function attachDevice(license, deviceId) {
   if (!deviceId || deviceId.length < 8) {
     throw new Error("Invalid device id");
   }
-  const devices = license.devices || [];
+  let devices = [...(license.devices || [])];
   const found = devices.find((d) => d.device_id === deviceId);
   if (found) {
     const refresh_token = randomToken(32);
@@ -170,11 +170,19 @@ export async function attachDevice(license, deviceId) {
     await kvSetJSON(`lic:${license.id}`, next);
     return { license: next, refresh_token };
   }
-  if (devices.length >= (license.max_devices || 2)) {
-    const err = new Error("DEVICE_LIMIT");
-    err.code = "DEVICE_LIMIT";
-    throw err;
+
+  const max = license.max_devices || 2;
+  // Re-install / new Chrome profile gets a new device_id. With a valid license
+  // key, replace the oldest slot instead of hard-failing (max still enforced).
+  if (devices.length >= max) {
+    devices.sort((a, b) => {
+      const ta = Date.parse(a.last_seen_at || a.activated_at || 0) || 0;
+      const tb = Date.parse(b.last_seen_at || b.activated_at || 0) || 0;
+      return ta - tb;
+    });
+    devices = devices.slice(1); // drop oldest
   }
+
   const refresh_token = randomToken(32);
   const refresh_hash = await sha256Hex(`rt:${refresh_token}`);
   devices.push({

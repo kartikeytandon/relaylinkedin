@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Relay by DevKartikey",
-  "version": "1.1.0",
+  "version": "1.1.2",
   "description": "LinkedIn job-search side panel: user-run outreach, dry-run, local data, 15/20 daily caps. Not affiliated with LinkedIn.",
   "icons": {
     "16": "icons/icon16.png",

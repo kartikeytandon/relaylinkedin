@@ -5,7 +5,7 @@
  * Local testing with `netlify dev`: set to "http://127.0.0.1:8888/api"
  * Revert to "" before publishing the Chrome Web Store build.
  */
-export const LICENSE_API_BASE = "http://127.0.0.1:8888/api";
+export const LICENSE_API_BASE = "";
 
 /** Default daily ceilings unless admin unlock flag is set locally. */
 export const DEFAULT_CAPS = {
