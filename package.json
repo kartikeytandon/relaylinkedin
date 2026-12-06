@@ -2,7 +2,16 @@
   "name": "relay-waitlist",
   "private": true,
   "type": "module",
+  "scripts": {
+    "dev": "npm run dev:prep && netlify dev --port ${PORT:-8888}",
+    "dev:stop": "fuser -k ${PORT:-8888}/tcp 2>/dev/null || true",
+    "dev:prep": "mkdir -p .local dist/relay && cp waitlist/index.html waitlist/privacy.html waitlist/checkout.html waitlist/success.html waitlist/dev.html dist/ 2>/dev/null; cp waitlist/relay/pay.html dist/relay/pay.html 2>/dev/null; cp waitlist/extension-icon.png dist/ 2>/dev/null; true",
+    "dev:grant": "curl -s -X POST http://127.0.0.1:8888/api/billing/dev-grant -H 'Content-Type: application/json' -d '{\"email\":\"test@local.dev\"}'"
+  },
   "dependencies": {
     "@netlify/blobs": "^8.2.0"
+  },
+  "devDependencies": {
+    "netlify-cli": "^22.0.0"
   }
 }

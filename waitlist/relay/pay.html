@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pay — Relay Pro</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --ink:#14201c; --muted:#6b7c73; --teal:#0f6b5c; --paper:#f7f3ea; --font:"Manrope",sans-serif; --display:"Fraunces",Georgia,serif; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:var(--font); background:var(--paper); color:var(--ink); min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; }
+    .card { width:100%; max-width:400px; background:#fff; border-radius:18px; padding:24px; box-shadow:0 16px 40px rgba(20,32,28,.12); }
+    h1 { font-family:var(--display); font-size:1.4rem; margin:0 0 6px; letter-spacing:-.03em; }
+    .sub { margin:0 0 16px; font-size:13px; color:var(--muted); line-height:1.45; }
+    .row { display:flex; justify-content:space-between; gap:12px; font-size:14px; margin:0 0 8px; }
+    .row strong { color:var(--teal); }
+    .btn { width:100%; margin-top:16px; border:0; border-radius:12px; padding:13px; font:inherit; font-weight:700; cursor:pointer; background:var(--teal); color:#fff; }
+    .btn:disabled { opacity:.5; cursor:not-allowed; }
+    .btn-ghost { background:transparent; color:var(--muted); margin-top:8px; }
+    .err { color:#b42318; font-size:12px; min-height:18px; margin-top:10px; }
+    .spin { opacity:.7; }
+  </style>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+  <main class="card">
+    <h1 id="title">Relay Pro</h1>
+    <p class="sub" id="sub">Secure checkout · powered by digigifts</p>
+    <div class="row"><span>Plan</span><strong id="planLabel">—</strong></div>
+    <div class="row"><span>Amount</span><strong id="amountLabel">—</strong></div>
+    <div class="row"><span>Email</span><span id="emailLabel">—</span></div>
+    <button type="button" class="btn" id="payBtn">Continue to pay</button>
+    <button type="button" class="btn btn-ghost" id="cancelBtn">Cancel</button>
+    <p class="err" id="err"></p>
+  </main>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const planId = params.get("plan") || "pro30";
+    const email = (params.get("email") || "").trim().toLowerCase();
+    const name = (params.get("name") || "").trim();
+    const parentOrigin = params.get("parent_origin") || "";
+    const API = "/api/billing";
+    const errEl = document.getElementById("err");
+    const payBtn = document.getElementById("payBtn");
+
+    const FALLBACK = {
+      trial7: { label: "7-day trial", amount_paise: 7900 },
+      pro30: { label: "30 days", amount_paise: 14900 },
+      lifetime: { label: "Lifetime", amount_paise: 199900 },
+    };
+
+    function postToParent(payload) {
+      if (!parentOrigin || window.parent === window) return;
+      try {
+        window.parent.postMessage({ source: "relay-digigifts-pay", ...payload }, parentOrigin);
+      } catch (_) { /* ignore */ }
+    }
+
+    function rupees(paise) {
+      return "₹" + Math.round(Number(paise) / 100);
+    }
+
+    function setPlanUi(plan) {
+      document.getElementById("planLabel").textContent = plan.label || planId;
+      document.getElementById("amountLabel").textContent = rupees(plan.amount_paise);
+      document.getElementById("emailLabel").textContent = email || "—";
+    }
+
+    setPlanUi(FALLBACK[planId] || FALLBACK.pro30);
+
+    if (!email) {
+      errEl.textContent = "Missing email. Close and try again from Relay checkout.";
+      payBtn.disabled = true;
+    }
+
+    document.getElementById("cancelBtn").onclick = () => {
+      postToParent({ type: "pay_cancelled" });
+    };
+
+    async function startPay() {
+      errEl.textContent = "";
+      payBtn.disabled = true;
+      payBtn.textContent = "Starting…";
+      try {
+        if (typeof Razorpay === "undefined") {
+          throw new Error("Razorpay failed to load. Allow checkout.razorpay.com and retry.");
+        }
+        const res = await fetch(API + "/create-order", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, name, plan: planId }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.detail || data.error || "Could not create order");
+        }
+        if (!data.key_id || !data.order_id) {
+          throw new Error("Invalid order response");
+        }
+
+        setPlanUi({
+          label: (data.plan_label || "").replace(/^Relay Pro — /, "") || planId,
+          amount_paise: data.amount,
+        });
+
+        const rzp = new Razorpay({
+          key: data.key_id,
+          amount: data.amount,
+          currency: data.currency || "INR",
+          name: "Relay by DevKartikey",
+          description: data.plan_label || "Relay Pro",
+          order_id: data.order_id,
+          prefill: { email, name: name || undefined },
+          theme: { color: "#0f6b5c" },
+          handler(response) {
+            postToParent({
+              type: "pay_success",
+              order_id: data.order_id,
+              payment_id: response.razorpay_payment_id || "",
+            });
+            document.getElementById("title").textContent = "Payment received";
+            document.getElementById("sub").textContent = "Returning to Relay…";
+            document.getElementById("sub").classList.add("spin");
+            payBtn.style.display = "none";
+            document.getElementById("cancelBtn").style.display = "none";
+
+            // Local webhook substitute when digigifts/relay share localhost.
+            if (location.hostname === "localhost" || location.hostname === "127.0.0.1") {
+              fetch(API + "/dev-complete-order", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ order_id: data.order_id }),
+              }).catch(() => {});
+            }
+          },
+          modal: {
+            ondismiss() {
+              payBtn.disabled = false;
+              payBtn.textContent = "Continue to pay";
+              postToParent({ type: "pay_dismissed" });
+            },
+          },
+        });
+        rzp.on("payment.failed", (resp) => {
+          errEl.textContent = resp.error?.description || "Payment failed";
+          payBtn.disabled = false;
+          payBtn.textContent = "Try again";
+          postToParent({ type: "pay_failed", detail: resp.error?.description || "" });
+        });
+        rzp.open();
+        payBtn.disabled = false;
+        payBtn.textContent = "Continue to pay";
+      } catch (ex) {
+        errEl.textContent = ex.message || "Something went wrong";
+        payBtn.disabled = false;
+        payBtn.textContent = "Continue to pay";
+        postToParent({ type: "pay_error", detail: ex.message || "" });
+      }
+    }
+
+    payBtn.addEventListener("click", startPay);
+    postToParent({ type: "pay_ready", plan: planId });
+  </script>
+</body>
+</html>

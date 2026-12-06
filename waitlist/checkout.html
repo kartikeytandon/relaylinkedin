@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Get Relay Pro — Relay by DevKartikey</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --ink:#14201c; --muted:#6b7c73; --paper:#f3efe6; --teal:#0f6b5c; --teal-deep:#0a4f44; --font:"Manrope",sans-serif; --display:"Fraunces",Georgia,serif; }
+    body { margin:0; font-family:var(--font); background:var(--paper); color:var(--ink); min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; }
+    .card { max-width:480px; width:100%; background:#fff; border-radius:20px; padding:32px; box-shadow:0 20px 50px rgba(20,32,28,.1); }
+    h1 { font-family:var(--display); font-size:1.75rem; margin:0 0 8px; letter-spacing:-.03em; }
+    .sub { color:var(--muted); font-size:14px; margin-bottom:20px; line-height:1.5; }
+    label { display:block; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin-bottom:8px; }
+    input { width:100%; box-sizing:border-box; padding:12px 14px; border:1px solid rgba(20,32,28,.15); border-radius:12px; font:inherit; margin-bottom:16px; }
+    .plans { display:grid; gap:10px; margin:0 0 20px; }
+    .plan {
+      display:grid; grid-template-columns:auto 1fr auto; gap:10px; align-items:center;
+      border:1.5px solid rgba(20,32,28,.12); border-radius:14px; padding:12px 14px; cursor:pointer; background:#fff;
+      text-align:left; font:inherit; color:inherit; width:100%;
+    }
+    .plan:hover { border-color:rgba(15,107,92,.35); }
+    .plan.is-selected { border-color:var(--teal); background:rgba(15,107,92,.06); box-shadow:0 0 0 1px var(--teal); }
+    .plan .radio { width:16px; height:16px; border-radius:50%; border:2px solid rgba(20,32,28,.25); display:grid; place-items:center; }
+    .plan.is-selected .radio { border-color:var(--teal); }
+    .plan.is-selected .radio::after { content:""; width:8px; height:8px; border-radius:50%; background:var(--teal); }
+    .plan-title { font-weight:700; font-size:14px; display:flex; align-items:center; gap:8px; }
+    .plan-blurb { font-size:12px; color:var(--muted); margin-top:2px; }
+    .plan-price { font-weight:700; color:var(--teal); font-size:15px; white-space:nowrap; }
+    .badge { font-size:10px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; background:var(--teal); color:#fff; border-radius:999px; padding:3px 7px; }
+    .features { padding-left:18px; color:#3d4f47; font-size:14px; line-height:1.6; margin:0 0 20px; }
+    .btn { width:100%; border:0; border-radius:12px; padding:14px; font:inherit; font-weight:700; cursor:pointer; background:var(--teal); color:#fff; font-size:15px; }
+    .btn:disabled { opacity:.5; cursor:not-allowed; }
+    .err { color:#b42318; font-size:13px; min-height:20px; margin-top:8px; }
+    .back { display:inline-block; margin-top:20px; color:var(--teal); font-weight:600; text-decoration:none; font-size:14px; }
+    .pay-overlay {
+      position:fixed; inset:0; z-index:100; background:rgba(20,32,28,.45);
+      display:flex; align-items:center; justify-content:center; padding:16px;
+    }
+    .pay-overlay.hidden { display:none; }
+    .pay-shell {
+      width:min(440px, 100%); height:min(640px, 92vh); background:#fff; border-radius:18px;
+      overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,.25); position:relative;
+    }
+    .pay-shell iframe { border:0; width:100%; height:100%; }
+    .pay-close {
+      position:absolute; top:8px; right:10px; z-index:2; border:0; background:rgba(255,255,255,.9);
+      width:32px; height:32px; border-radius:999px; cursor:pointer; font-size:18px; line-height:1; color:var(--ink);
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Relay Pro</h1>
+    <p class="sub">Pick a plan, pay once, get a license key for Live outreach in the Chrome extension.</p>
+    <ul class="features">
+      <li>Full Daily workflow (check, message, find, connect)</li>
+      <li>Live + dry-run · up to 2 devices</li>
+      <li>Dry run stays free without a license</li>
+    </ul>
+
+    <label>Choose a plan</label>
+    <div class="plans" id="planList" role="radiogroup" aria-label="Relay Pro plans"></div>
+
+    <form id="payForm">
+      <label for="email">Email (for your receipt &amp; license)</label>
+      <input id="email" type="email" required autocomplete="email" placeholder="you@example.com" />
+      <label for="name">Name</label>
+      <input id="name" type="text" autocomplete="name" placeholder="Your name" />
+      <button type="submit" class="btn" id="payBtn">Pay ₹149</button>
+      <p class="err" id="err"></p>
+    </form>
+    <a class="back" href="/">← Back to Relay</a>
+  </main>
+
+  <div class="pay-overlay hidden" id="payOverlay" aria-hidden="true">
+    <div class="pay-shell">
+      <button type="button" class="pay-close" id="payClose" aria-label="Close checkout">×</button>
+      <iframe id="payFrame" title="Relay Pro payment" allow="payment *"></iframe>
+    </div>
+  </div>
+
+  <script>
+    const API = "/api/billing";
+    const errEl = document.getElementById("err");
+    const payBtn = document.getElementById("payBtn");
+    const planList = document.getElementById("planList");
+    const overlay = document.getElementById("payOverlay");
+    const frame = document.getElementById("payFrame");
+    const FALLBACK = [
+      { id: "trial7", label: "7-day trial", blurb: "Try Live for a week", amount_paise: 7900, days: 7, lifetime: false },
+      { id: "pro30", label: "30 days", blurb: "Full month of Live outreach", amount_paise: 14900, days: 30, lifetime: false, popular: true },
+      { id: "lifetime", label: "Lifetime", blurb: "Pay once · never expires", amount_paise: 199900, days: null, lifetime: true },
+    ];
+    let plans = FALLBACK;
+    let selected = "pro30";
+    let payOrigin = location.origin; // overridden by API when digigifts is configured
+
+    function rupees(paise) {
+      return Math.round(Number(paise) / 100);
+    }
+
+    function selectedPlan() {
+      return plans.find((p) => p.id === selected) || plans[0];
+    }
+
+    function updatePayLabel() {
+      const p = selectedPlan();
+      payBtn.textContent = `Pay ₹${rupees(p.amount_paise)}`;
+    }
+
+    function renderPlans() {
+      planList.innerHTML = "";
+      plans.forEach((p) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "plan" + (p.id === selected ? " is-selected" : "");
+        btn.setAttribute("role", "radio");
+        btn.setAttribute("aria-checked", p.id === selected ? "true" : "false");
+        btn.innerHTML =
+          `<span class="radio" aria-hidden="true"></span>` +
+          `<span><span class="plan-title">${p.label}${p.popular ? ' <span class="badge">Popular</span>' : ""}</span>` +
+          `<span class="plan-blurb">${p.blurb}</span></span>` +
+          `<span class="plan-price">₹${rupees(p.amount_paise)}</span>`;
+        btn.addEventListener("click", () => {
+          selected = p.id;
+          renderPlans();
+          updatePayLabel();
+        });
+        planList.appendChild(btn);
+      });
+      updatePayLabel();
+    }
+
+    function closePayOverlay() {
+      overlay.classList.add("hidden");
+      overlay.setAttribute("aria-hidden", "true");
+      frame.src = "about:blank";
+      payBtn.disabled = false;
+      updatePayLabel();
+    }
+
+    function openPayOverlay(email, name, planId) {
+      const q = new URLSearchParams({
+        plan: planId,
+        email,
+        name: name || "",
+        parent_origin: location.origin,
+      });
+      frame.src = payOrigin.replace(/\/$/, "") + "/relay/pay.html?" + q.toString();
+      overlay.classList.remove("hidden");
+      overlay.setAttribute("aria-hidden", "false");
+    }
+
+    async function loadPlans() {
+      try {
+        const res = await fetch(API + "/create-order");
+        const data = await res.json();
+        if (res.ok) {
+          if (Array.isArray(data.plans) && data.plans.length) {
+            plans = data.plans;
+            if (!plans.some((p) => p.id === selected)) selected = plans[0].id;
+          }
+          if (data.pay_origin) payOrigin = data.pay_origin;
+        }
+      } catch (_) { /* use FALLBACK */ }
+      renderPlans();
+    }
+
+    document.getElementById("payForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      errEl.textContent = "";
+      const email = document.getElementById("email").value.trim();
+      const name = document.getElementById("name").value.trim();
+      const plan = selectedPlan();
+      payBtn.disabled = true;
+      openPayOverlay(email, name, plan.id);
+    });
+
+    document.getElementById("payClose").addEventListener("click", closePayOverlay);
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay) closePayOverlay();
+    });
+
+    window.addEventListener("message", (event) => {
+      if (event.origin !== payOrigin && event.origin !== location.origin) return;
+      const msg = event.data;
+      if (!msg || msg.source !== "relay-digigifts-pay") return;
+
+      if (msg.type === "pay_cancelled" || msg.type === "pay_dismissed") {
+        closePayOverlay();
+        return;
+      }
+      if (msg.type === "pay_failed" || msg.type === "pay_error") {
+        errEl.textContent = msg.detail || "Payment failed";
+        closePayOverlay();
+        return;
+      }
+      if (msg.type === "pay_success" && msg.order_id) {
+        closePayOverlay();
+        const q = new URLSearchParams({
+          order_id: msg.order_id,
+          payment_id: msg.payment_id || "",
+        });
+        window.location.href = "/success.html?" + q.toString();
+      }
+    });
+
+    loadPlans();
+  </script>
+</body>
+</html>

@@ -18,6 +18,7 @@ import {
   queueProfile,
   updatePerson,
 } from "./db.js";
+import { ensureLicensed } from "./license.js";
 
 let stopFlag = false;
 let running = false;
@@ -199,6 +200,14 @@ export async function runJob(job, opts, emit) {
   try {
     const cfg = await getConfig();
     const live = opts.live != null ? !!opts.live : !!cfg.live;
+    if (live) {
+      const lic = await ensureLicensed();
+      if (!lic.ok) {
+        throw new Error(
+          "Relay Pro required for Live. Buy or activate at relay.devkartikey.com/checkout.html"
+        );
+      }
+    }
     const limit = opts.limit != null && opts.limit !== "" ? Number(opts.limit) : null;
     // Clamp message override to configured daily max.
     let messagesCap =

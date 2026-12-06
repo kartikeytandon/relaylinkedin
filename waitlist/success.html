@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>License ready — Relay</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --ink:#14201c; --muted:#6b7c73; --paper:#f3efe6; --teal:#0f6b5c; --font:"Manrope",sans-serif; --display:"Fraunces",Georgia,serif; }
+    body { margin:0; font-family:var(--font); background:var(--paper); color:var(--ink); min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; }
+    .card { max-width:480px; width:100%; background:#fff; border-radius:20px; padding:32px; box-shadow:0 20px 50px rgba(20,32,28,.1); text-align:center; }
+    h1 { font-family:var(--display); font-size:1.75rem; margin:0 0 12px; }
+    p { color:#3d4f47; font-size:15px; line-height:1.55; }
+    .key { font-family:ui-monospace,monospace; font-size:18px; font-weight:700; letter-spacing:.06em; background:#e6f3ef; padding:16px; border-radius:12px; margin:20px 0; word-break:break-all; }
+    .hidden { display: none; }
+    .btn { display:inline-block; margin-top:12px; padding:12px 20px; background:var(--teal); color:#fff; text-decoration:none; border-radius:12px; font-weight:700; border:0; cursor:pointer; font:inherit; }
+    .muted { font-size:13px; color:var(--muted); margin-top:16px; }
+    .spin { opacity:.7; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1 id="title">Confirming payment…</h1>
+    <p id="msg" class="spin">Generating your license key. This usually takes a few seconds.</p>
+    <div class="key hidden" id="keyBox"></div>
+    <button type="button" class="btn hidden" id="copyBtn">Copy license key</button>
+    <p class="muted hidden" id="steps">
+      Open the Relay extension → paste your key → Activate.<br />
+      <a href="https://chromewebstore.google.com/detail/phpihhnkcmphncdgeoakcpellibeomdi" style="color:var(--teal);font-weight:700;">Add Relay to Chrome</a>
+    </p>
+    <a class="muted" href="/" style="display:block;margin-top:24px;color:var(--teal);">← Back to home</a>
+  </main>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const orderId = params.get("order_id");
+    const keyBox = document.getElementById("keyBox");
+    const copyBtn = document.getElementById("copyBtn");
+    const steps = document.getElementById("steps");
+    const title = document.getElementById("title");
+    const msg = document.getElementById("msg");
+    let licenseKey = "";
+    const isLocal =
+      location.hostname === "localhost" || location.hostname === "127.0.0.1";
+
+    async function tryDevComplete() {
+      if (!isLocal || !orderId) return;
+      try {
+        await fetch("/api/billing/dev-complete-order", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ order_id: orderId }),
+        });
+      } catch (_) { /* webhook substitute only in RELAY_DEV_MODE */ }
+    }
+
+    async function poll() {
+      if (!orderId) {
+        title.textContent = "Missing order";
+        msg.textContent = "Return to checkout and try again.";
+        msg.classList.remove("spin");
+        return;
+      }
+
+      // Local: Cashfree webhooks cannot reach localhost — simulate paid.
+      await tryDevComplete();
+
+      for (let i = 0; i < 40; i++) {
+        const res = await fetch("/api/billing/order-status?order_id=" + encodeURIComponent(orderId));
+        const data = await res.json().catch(() => ({}));
+        if (data.license_key) {
+          licenseKey = data.license_key;
+          title.textContent = "You're in!";
+          msg.textContent = "Save this key — you'll paste it once in the Relay extension.";
+          msg.classList.remove("spin");
+          keyBox.textContent = licenseKey;
+          keyBox.classList.remove("hidden");
+          copyBtn.classList.remove("hidden");
+          steps.classList.remove("hidden");
+          return;
+        }
+        if (i === 2 && isLocal) await tryDevComplete();
+        await new Promise((r) => setTimeout(r, 2000));
+      }
+      title.textContent = "Almost there";
+      msg.textContent = "Payment received. If your key does not appear, check your email or contact sayhello@relay.devkartikey.com with your payment receipt.";
+      msg.classList.remove("spin");
+    }
+
+    copyBtn.addEventListener("click", () => {
+      navigator.clipboard.writeText(licenseKey);
+      copyBtn.textContent = "Copied!";
+    });
+
+    poll();
+  </script>
+</body>
+</html>

@@ -19,6 +19,12 @@ import {
   runJob,
 } from "./lib/jobs.js";
 import { DEFAULT_CAPS } from "./lib/defaults.js";
+import {
+  activateLicenseKey,
+  ensureLicensed,
+  getLicenseSummary,
+  clearLicenseSession,
+} from "./lib/license.js";
 
 chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
 
@@ -68,8 +74,38 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
         pendingMessages: await pendingMessageCount(cfg.messageRecentDays),
         messageRecentDays: cfg.messageRecentDays,
         config: cfg,
+        license: await getLicenseSummary(),
       });
     })();
+    return true;
+  }
+
+  if (msg.type === "outreach:licenseActivate") {
+    activateLicenseKey(msg.license_key || "")
+      .then(async (data) => {
+        sendResponse({ ok: true, valid_until: data.valid_until });
+      })
+      .catch((e) =>
+        sendResponse({
+          ok: false,
+          error: e.code || e.message || "activation_failed",
+          detail: e.detail,
+        })
+      );
+    return true;
+  }
+
+  if (msg.type === "outreach:licenseStatus") {
+    getLicenseSummary()
+      .then((license) => sendResponse({ ok: true, license }))
+      .catch((e) => sendResponse({ ok: false, error: String(e) }));
+    return true;
+  }
+
+  if (msg.type === "outreach:licenseClear") {
+    clearLicenseSession()
+      .then(() => sendResponse({ ok: true }))
+      .catch((e) => sendResponse({ ok: false, error: String(e) }));
     return true;
   }
 
@@ -148,10 +184,24 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       sendResponse({ ok: false, error: "A job is already running. Stop it first." });
       return;
     }
-    const job = msg.job;
-    const opts = msg.opts || {};
-    sendResponse({ ok: true, started: true });
-    runJob(job, opts, (ev) => broadcast(ev)).catch(() => {});
-    return;
+    (async () => {
+      const job = msg.job;
+      const opts = msg.opts || {};
+      const wantsLive = !!opts.live;
+      if (wantsLive) {
+        const lic = await ensureLicensed();
+        if (!lic.ok) {
+          sendResponse({
+            ok: false,
+            error: "Relay Pro required for Live. Buy or activate a license at relay.devkartikey.com/checkout.html",
+            code: lic.reason || "not_activated",
+          });
+          return;
+        }
+      }
+      sendResponse({ ok: true, started: true });
+      runJob(job, opts, (ev) => broadcast(ev)).catch(() => {});
+    })();
+    return true;
   }
 });

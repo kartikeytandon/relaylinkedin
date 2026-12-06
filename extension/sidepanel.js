@@ -230,10 +230,45 @@ function setBusy(busy) {
   }
 }
 
+function showProToast(show) {
+  const toast = document.getElementById("proToast");
+  if (!toast) return;
+  toast.classList.toggle("hidden", !show);
+}
+
+function applyLicenseUi(license) {
+  const active = !!license?.active;
+  document.body.classList.toggle("license-locked", !active);
+  const meta = document.getElementById("licenseMeta");
+  const err = document.getElementById("licenseErr");
+
+  if (active) {
+    err?.classList.add("hidden");
+    showProToast(false);
+    if (meta) {
+      meta.textContent = license.valid_until
+        ? `Active until ${new Date(license.valid_until).toLocaleDateString()}`
+        : "Lifetime license · never expires";
+    }
+  } else {
+    if (liveEl.checked) {
+      liveEl.checked = false;
+      updateModeUi(false);
+      send("outreach:saveConfig", { config: { live: false } }).catch(() => {});
+    }
+    if (license?.reason && license.reason !== "not_activated") {
+      err.textContent = String(license.reason).replaceAll("_", " ");
+      err.classList.remove("hidden");
+    }
+  }
+}
+
 async function refreshStatus() {
   const res = await send("outreach:getStatus");
   if (!res?.ok) return;
-  const { counts, today, caps, pendingMessages, messageRecentDays, config, running } = res;
+  const { counts, today, caps, pendingMessages, messageRecentDays, config, running, license } = res;
+
+  applyLicenseUi(license || { active: false });
 
   setMeter("mConnects", today.requests, caps.connects);
   setMeter("mMessages", today.messages, caps.messages);
@@ -269,9 +304,22 @@ document.getElementById("brandLogo").addEventListener("click", () => {
 });
 
 liveEl.addEventListener("change", async () => {
+  if (document.body.classList.contains("license-locked") && liveEl.checked) {
+    liveEl.checked = false;
+    updateModeUi(false);
+    showProToast(true);
+    document.getElementById("proPanel")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    appendLog("Live needs Relay Pro — buy a license or paste your key above.");
+    return;
+  }
+  showProToast(false);
   updateModeUi(liveEl.checked);
   await send("outreach:saveConfig", { config: { live: liveEl.checked } });
   appendLog(`Mode → ${liveEl.checked ? "LIVE (will send)" : "dry run"}`);
+});
+
+document.getElementById("proToastDismiss")?.addEventListener("click", () => {
+  showProToast(false);
 });
 
 document.querySelectorAll("[data-job]").forEach((btn) => {
@@ -291,7 +339,12 @@ document.querySelectorAll("[data-job]").forEach((btn) => {
         },
       });
       if (!res?.ok) {
-        appendLog(`Error: ${res?.error || "failed"}`);
+        const msg = res?.error || "failed";
+        appendLog(`Error: ${msg}`);
+        if (res?.code === "not_activated" || /license|Relay Pro/i.test(msg)) {
+          showProToast(true);
+          await refreshStatus();
+        }
         setBusy(false);
       }
     } catch (e) {
@@ -445,5 +498,47 @@ chrome.runtime.onMessage.addListener((msg) => {
   }
 });
 
+async function activateFromInput() {
+  const input = document.getElementById("licenseKeyInput");
+  const license_key = input.value;
+  const err = document.getElementById("licenseErr");
+  err.classList.add("hidden");
+  if (!license_key.trim()) {
+    err.textContent = "Paste the RELAY-… key from your purchase email or success page.";
+    err.classList.remove("hidden");
+    input.focus();
+    return;
+  }
+  const btn = document.getElementById("activateLicenseBtn");
+  btn.disabled = true;
+  btn.textContent = "Activating…";
+  const res = await send("outreach:licenseActivate", { license_key });
+  btn.disabled = false;
+  btn.textContent = "Activate";
+  if (!res?.ok) {
+    err.textContent = (res?.error || "Activation failed").replaceAll("_", " ");
+    err.classList.remove("hidden");
+    return;
+  }
+  input.value = "";
+  showProToast(false);
+  appendLog("Relay Pro activated — Live is unlocked.");
+  await refreshStatus();
+}
+
+document.getElementById("activateLicenseBtn").addEventListener("click", activateFromInput);
+document.getElementById("licenseKeyInput").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    activateFromInput();
+  }
+});
+
+document.getElementById("licenseSignOutBtn").addEventListener("click", async () => {
+  await send("outreach:licenseClear");
+  appendLog("License cleared on this device. Live stays locked until you activate again.");
+  await refreshStatus();
+});
+
 refreshStatus();
-appendLog("Relay ready. Keep this panel open while jobs run.");
+appendLog("Dry run is free. Activate Relay Pro to enable Live.");

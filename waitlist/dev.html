@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Local dev — Relay billing</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 520px; margin: 40px auto; padding: 0 16px; }
+    code, pre { background: #f0f0f0; padding: 8px; border-radius: 6px; display: block; overflow-x: auto; }
+    button { padding: 10px 16px; font-weight: 600; cursor: pointer; margin: 8px 0; }
+    .warn { color: #b42318; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <h1>Relay local billing tools</h1>
+  <p class="warn">Only works when <code>RELAY_DEV_MODE=true</code> and <code>netlify dev</code> is running.</p>
+
+  <h2>1) Instant test license (no Cashfree)</h2>
+  <label>Email <input id="email" type="email" value="test@local.dev" /></label>
+  <label>Plan
+    <select id="plan">
+      <option value="trial7">7-day trial (₹79)</option>
+      <option value="pro30" selected>30 days (₹149)</option>
+      <option value="lifetime">Lifetime (₹1999)</option>
+    </select>
+  </label>
+  <button type="button" id="grantBtn">Grant license</button>
+  <pre id="grantOut">—</pre>
+
+  <h2>2) After checkout</h2>
+  <p>If you paid in Cashfree sandbox but webhook did not run locally, paste <code>order_id</code> from the success URL:</p>
+  <input id="orderId" placeholder="order_xxx" style="width:100%;padding:8px" />
+  <button type="button" id="completeBtn">Simulate payment + issue key</button>
+  <pre id="completeOut">—</pre>
+
+  <p><a href="/checkout.html">Open checkout</a> · <a href="/">Home</a></p>
+  <script>
+    const API = "/api/billing";
+    async function post(path, body) {
+      const res = await fetch(API + path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      return { status: res.status, data: await res.json().catch(() => ({})) };
+    }
+    document.getElementById("grantBtn").onclick = async () => {
+      const r = await post("/dev-grant", {
+        email: document.getElementById("email").value,
+        plan: document.getElementById("plan").value,
+      });
+      document.getElementById("grantOut").textContent = JSON.stringify(r, null, 2);
+    };
+    document.getElementById("completeBtn").onclick = async () => {
+      const r = await post("/dev-complete-order", { order_id: document.getElementById("orderId").value });
+      document.getElementById("completeOut").textContent = JSON.stringify(r, null, 2);
+    };
+  </script>
+</body>
+</html>

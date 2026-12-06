@@ -21,3 +21,9 @@ waitlist/.env
 # Build artifacts (Netlify rebuilds dist + store zip)
 waitlist/relay-extension.zip
 waitlist/relay-chrome-store.zip
+
+# Local billing test DB (netlify dev)
+.local/
+.env
+# Local Netlify folder
+.netlify

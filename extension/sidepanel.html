@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="sidepanel.css" />
 </head>
-<body>
+<body class="license-locked">
   <div class="atmosphere" aria-hidden="true"></div>
 
   <header class="brand">
@@ -23,6 +23,61 @@
     <p class="brand-tag">Outreach that runs beside your LinkedIn tab</p>
   </header>
 
+  <section class="pro-panel" id="proPanel" aria-labelledby="proHeading">
+    <div class="pro-locked" id="proLocked">
+      <div class="pro-locked-top">
+        <div>
+          <p class="pro-kicker">License</p>
+          <h2 id="proHeading">Unlock Relay Pro</h2>
+        </div>
+        <a class="pro-buy-btn" href="https://relay.devkartikey.com/checkout.html" target="_blank" rel="noopener noreferrer">Buy Pro</a>
+      </div>
+      <p class="pro-lead">Dry run is free. Live needs Pro — trial ₹79 · 30 days ₹149 · lifetime ₹1999.</p>
+
+      <div class="pro-compare" role="list">
+        <div class="pro-col is-free" role="listitem">
+          <h3>Without Pro</h3>
+          <ul>
+            <li class="yes">Browse the side panel</li>
+            <li class="yes">Dry-run jobs (preview only)</li>
+            <li class="no">Live invites &amp; messages</li>
+            <li class="no">Paid license activation</li>
+          </ul>
+        </div>
+        <div class="pro-col is-pro" role="listitem">
+          <h3>Relay Pro</h3>
+          <ul>
+            <li class="yes">Everything in dry run</li>
+            <li class="yes">Live Daily / Check / Message / Connect / Find</li>
+            <li class="yes">Daily caps · up to 2 devices</li>
+            <li class="yes">7-day · 30-day · or lifetime</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pro-activate">
+        <label class="pro-key-label" for="licenseKeyInput">Paste your license key</label>
+        <div class="pro-key-row">
+          <input id="licenseKeyInput" type="text" placeholder="RELAY-XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" inputmode="text" />
+          <button type="button" id="activateLicenseBtn" class="btn btn-ink">Activate</button>
+        </div>
+        <p class="license-err hidden" id="licenseErr" role="alert"></p>
+        <p class="pro-activate-hint">Key arrives after checkout on <a href="https://relay.devkartikey.com/checkout.html" target="_blank" rel="noopener noreferrer">relay.devkartikey.com</a></p>
+      </div>
+    </div>
+
+    <div class="pro-active" id="proActive">
+      <div class="pro-active-copy">
+        <span class="pro-badge">Pro</span>
+        <div>
+          <strong id="licenseMeta">License active</strong>
+          <p class="pro-active-sub">Live sending unlocked on this device</p>
+        </div>
+      </div>
+      <button type="button" id="licenseSignOutBtn" class="text-btn">Sign out</button>
+    </div>
+  </section>
+
   <section class="mode-strip" aria-label="Send mode">
     <div class="mode-copy">
       <span class="eyebrow" id="modeEyebrow">Dry run</span>
@@ -35,6 +90,17 @@
       <span class="switch-label">Live</span>
     </label>
   </section>
+
+  <div class="pro-toast hidden" id="proToast" role="status" aria-live="polite">
+    <div class="pro-toast-body">
+      <strong>Relay Pro required for Live</strong>
+      <p>Dry run stays free. Turn on Live only after you activate a Pro license.</p>
+      <div class="pro-toast-actions">
+        <a class="btn btn-ink" href="https://relay.devkartikey.com/checkout.html" target="_blank" rel="noopener noreferrer">Buy Relay Pro</a>
+        <button type="button" class="btn btn-ghost" id="proToastDismiss">Stay in dry run</button>
+      </div>
+    </div>
+  </div>
 
   <section class="panel" aria-labelledby="todayHeading">
     <div class="panel-head">
@@ -195,7 +261,7 @@
   </section>
 
   <footer class="foot">
-    <span>Relay v1.0</span>
+    <span>Relay v1.1.0</span>
     <span class="dot" aria-hidden="true"></span>
     <span>DevKartikey</span>
   </footer>
